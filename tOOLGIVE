@@ -1,0 +1,238 @@
+local light = game.Lighting
+local player = game.Players.LocalPlayer
+local gui = player:WaitForChild("PlayerGui")
+
+local sg = Instance.new("ScreenGui")
+sg.Name = "ItemSpawner"
+sg.Parent = gui
+sg.DisplayOrder = 999999
+sg.ResetOnSpawn = false
+
+local open = Instance.new("TextButton")
+open.Size = UDim2.new(0, 50, 0, 50)
+open.Position = UDim2.new(0, 10, 0.5, -25)
+open.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+open.BorderSizePixel = 0
+open.Text = "+"
+open.TextColor3 = Color3.fromRGB(255, 255, 255)
+open.TextSize = 30
+open.Font = Enum.Font.GothamBold
+open.Parent = sg
+
+local oc = Instance.new("UICorner")
+oc.CornerRadius = UDim.new(0, 8)
+oc.Parent = open
+
+local mf = Instance.new("Frame")
+mf.Size = UDim2.new(0.25, 0, 0.7, 0)
+mf.Position = UDim2.new(0.3, 0, 0.15, 0)
+mf.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+mf.BorderSizePixel = 0
+mf.Active = true
+mf.Draggable = true
+mf.Visible = false
+mf.Parent = sg
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 8)
+corner.Parent = mf
+
+local top = Instance.new("Frame")
+top.Size = UDim2.new(1, 0, 0, 35)
+top.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+top.BorderSizePixel = 0
+top.Parent = mf
+
+local tc = Instance.new("UICorner")
+tc.CornerRadius = UDim.new(0, 8)
+tc.Parent = top
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -80, 1, 0)
+title.Position = UDim2.new(0, 10, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "Items"
+title.TextColor3 = Color3.fromRGB(200, 200, 200)
+title.TextSize = 18
+title.Font = Enum.Font.Gotham
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = top
+
+local hide = Instance.new("TextButton")
+hide.Size = UDim2.new(0, 30, 0, 30)
+hide.Position = UDim2.new(1, -65, 0, 2.5)
+hide.BackgroundColor3 = Color3.fromRGB(200, 150, 50)
+hide.BorderSizePixel = 0
+hide.Text = "_"
+hide.TextColor3 = Color3.fromRGB(255, 255, 255)
+hide.TextSize = 18
+hide.Font = Enum.Font.GothamBold
+hide.Parent = top
+
+local hc = Instance.new("UICorner")
+hc.CornerRadius = UDim.new(0, 4)
+hc.Parent = hide
+
+local del = Instance.new("TextButton")
+del.Size = UDim2.new(0, 30, 0, 30)
+del.Position = UDim2.new(1, -30, 0, 2.5)
+del.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+del.BorderSizePixel = 0
+del.Text = "X"
+del.TextColor3 = Color3.fromRGB(255, 255, 255)
+del.TextSize = 18
+del.Font = Enum.Font.GothamBold
+del.Parent = top
+
+local dc = Instance.new("UICorner")
+dc.CornerRadius = UDim.new(0, 4)
+dc.Parent = del
+
+open.MouseButton1Click:Connect(function()
+	mf.Visible = true
+	open.Visible = false
+end)
+
+hide.MouseButton1Click:Connect(function()
+	mf.Visible = false
+	open.Visible = true
+end)
+
+del.MouseButton1Click:Connect(function()
+	sg:Destroy()
+end)
+
+local sf = Instance.new("ScrollingFrame")
+sf.Size = UDim2.new(1, -20, 1, -45)
+sf.Position = UDim2.new(0, 10, 0, 40)
+sf.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+sf.BorderSizePixel = 0
+sf.ScrollBarThickness = 6
+sf.ScrollBarImageColor3 = Color3.fromRGB(80, 80, 80)
+sf.CanvasSize = UDim2.new(0, 0, 0, 0)
+sf.Parent = mf
+
+local sc = Instance.new("UICorner")
+sc.CornerRadius = UDim.new(0, 4)
+sc.Parent = sf
+
+local list = Instance.new("UIListLayout")
+list.Padding = UDim.new(0, 4)
+list.HorizontalAlignment = Enum.HorizontalAlignment.Center
+list.Parent = sf
+
+local ts = game:GetService("TweenService")
+
+local function hasItem(name)
+	for _, v in ipairs(player.Backpack:GetChildren()) do
+		if v.Name == name and v:IsA("Tool") then
+			return true
+		end
+	end
+	if player.Character then
+		for _, v in ipairs(player.Character:GetChildren()) do
+			if v.Name == name and v:IsA("Tool") then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+local function makeButton(name, item)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, -10, 0, 40)
+	btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+	btn.BorderSizePixel = 0
+	btn.Text = name
+	btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+	btn.TextSize = 15
+	btn.Font = Enum.Font.Gotham
+	btn.Parent = sf
+	
+	local bc = Instance.new("UICorner")
+	bc.CornerRadius = UDim.new(0, 4)
+	bc.Parent = btn
+	
+	if hasItem(name) then
+		btn.BackgroundColor3 = Color3.fromRGB(80, 120, 80)
+	end
+	
+	btn.MouseEnter:Connect(function()
+		ts:Create(btn, TweenInfo.new(0.1), { BackgroundColor3 = Color3.fromRGB(100, 100, 100) }):Play()
+	end)
+	
+	btn.MouseLeave:Connect(function()
+		if hasItem(name) then
+			ts:Create(btn, TweenInfo.new(0.1), { BackgroundColor3 = Color3.fromRGB(80, 120, 80) }):Play()
+		else
+			ts:Create(btn, TweenInfo.new(0.1), { BackgroundColor3 = Color3.fromRGB(50, 50, 50) }):Play()
+		end
+	end)
+	
+	btn.MouseButton1Click:Connect(function()
+		if hasItem(name) then
+			for _, v in ipairs(player.Backpack:GetChildren()) do
+				if v.Name == name and v:IsA("Tool") then
+					v:Destroy()
+					break
+				end
+			end
+			if player.Character then
+				for _, v in ipairs(player.Character:GetChildren()) do
+					if v.Name == name and v:IsA("Tool") then
+						v:Destroy()
+						break
+					end
+				end
+			end
+			btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+		else
+			item:Clone().Parent = player.Backpack
+			btn.BackgroundColor3 = Color3.fromRGB(80, 120, 80)
+		end
+	end)
+	
+	return btn
+end
+
+local function update()
+	for _, v in ipairs(sf:GetChildren()) do
+		if v:IsA("TextButton") then
+			v:Destroy()
+		end
+	end
+	
+	local n = 0
+	for _, v in ipairs(light:GetChildren()) do
+		if v:IsA("Tool") then
+			n = n + 1
+			makeButton(v.Name, v)
+		end
+	end
+	
+	sf.CanvasSize = UDim2.new(0, 0, 0, n * 44 + 10)
+end
+
+update()
+
+player.Backpack.ChildAdded:Connect(update)
+player.Backpack.ChildRemoved:Connect(update)
+
+player.CharacterAdded:Connect(function(c)
+	c.ChildAdded:Connect(function(t)
+		if t:IsA("Tool") then update() end
+	end)
+	c.ChildRemoved:Connect(function(t)
+		if t:IsA("Tool") then update() end
+	end)
+end)
+
+if player.Character then
+	player.Character.ChildAdded:Connect(function(t)
+		if t:IsA("Tool") then update() end
+	end)
+	player.Character.ChildRemoved:Connect(function(t)
+		if t:IsA("Tool") then update() end
+	end)
+end
